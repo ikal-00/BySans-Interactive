@@ -1,0 +1,118 @@
+{
+  "modes": [
+    {
+      "name": "base",
+      "cost": 1.0,
+      "events": "books_base.jsonl.zst",
+      "weights": "lookUpTable_base_0.csv"
+    },
+    {
+      "name": "base_shield",
+      "cost": 1.25,
+      "events": "books_base_shield.jsonl.zst",
+      "weights": "lookUpTable_base_shield_0.csv"
+    },
+    {
+      "name": "super_descent",
+      "cost": 2.0,
+      "events": "books_super_descent.jsonl.zst",
+      "weights": "lookUpTable_super_descent_0.csv"
+    },
+    {
+      "name": "bonus_wheel",
+      "cost": 20.0,
+      "events": "books_bonus_wheel.jsonl.zst",
+      "weights": "lookUpTable_bonus_wheel_0.csv"
+    },
+    {
+      "name": "bonus_slot",
+      "cost": 50.0,
+      "events": "books_bonus_slot.jsonl.zst",
+      "weights": "lookUpTable_bonus_slot_0.csv"
+    },
+    {
+      "name": "earn_1_5x",
+      "cost": 1.0,
+      "events": "books_earn_1_5x.jsonl.zst",
+      "weights": "lookUpTable_earn_1_5x_0.csv"
+    },
+    {
+      "name": "earn_2x",
+      "cost": 1.0,
+      "events": "books_earn_2x.jsonl.zst",
+      "weights": "lookUpTable_earn_2x_0.csv"
+    },
+    {
+      "name": "earn_3x",
+      "cost": 1.0,
+      "events": "books_earn_3x.jsonl.zst",
+      "weights": "lookUpTable_earn_3x_0.csv"
+    },
+    {
+      "name": "earn_5x",
+      "cost": 1.0,
+      "events": "books_earn_5x.jsonl.zst",
+      "weights": "lookUpTable_earn_5x_0.csv"
+    },
+    {
+      "name": "earn_10x",
+      "cost": 1.0,
+      "events": "books_earn_10x.jsonl.zst",
+      "weights": "lookUpTable_earn_10x_0.csv"
+    },
+    {
+      "name": "earn_20x",
+      "cost": 1.0,
+      "events": "books_earn_20x.jsonl.zst",
+      "weights": "lookUpTable_earn_20x_0.csv"
+    },
+    {
+      "name": "earn_50x",
+      "cost": 1.0,
+      "events": "books_earn_50x.jsonl.zst",
+      "weights": "lookUpTable_earn_50x_0.csv"
+    },
+    {
+      "name": "earn_100x",
+      "cost": 1.0,
+      "events": "books_earn_100x.jsonl.zst",
+      "weights": "lookUpTable_earn_100x_0.csv"
+    },
+    {
+      "name": "earn_250x",
+      "cost": 1.0,
+      "events": "books_earn_250x.jsonl.zst",
+      "weights": "lookUpTable_earn_250x_0.csv"
+    },
+    {
+      "name": "earn_500x",
+      "cost": 1.0,
+      "events": "books_earn_500x.jsonl.zst",
+      "weights": "lookUpTable_earn_500x_0.csv"
+    },
+    {
+      "name": "earn_1000x",
+      "cost": 1.0,
+      "events": "books_earn_1000x.jsonl.zst",
+      "weights": "lookUpTable_earn_1000x_0.csv"
+    },
+    {
+      "name": "earn_2500x",
+      "cost": 1.0,
+      "events": "books_earn_2500x.jsonl.zst",
+      "weights": "lookUpTable_earn_2500x_0.csv"
+    },
+    {
+      "name": "earn_5000x",
+      "cost": 1.0,
+      "events": "books_earn_5000x.jsonl.zst",
+      "weights": "lookUpTable_earn_5000x_0.csv"
+    },
+    {
+      "name": "earn_10000x",
+      "cost": 1.0,
+      "events": "books_earn_10000x.jsonl.zst",
+      "weights": "lookUpTable_earn_10000x_0.csv"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# macOS & Editor Artifacts
+.DS_Store
+**/.DS_Store
+._*
+*.tmp
+*.log
+*.swp
+
+# Python
+**/__pycache__/
+*.py[cod]
+.venv/
+
+# Uncompressed / Redundant Math Exports (reproducible via Math/generate_math_v2.py)
+/Math/archivos_descomprimidos/
+
+# Legacy v1 Archives & Migration Scripts (superseded by v2.4 / *-final)
+/Interface/stake_engine_web_v1.zip
+/Math/stake_engine_math_v1.zip
+/Interface/patch_v2_phase1.py
+
+# Raw Design & Brand Source Kits at repo root ONLY (anchored so web/assets/ is NEVER ignored!)
+/Assets/
+/Brand/
+/stake_engine_*_final.zip
