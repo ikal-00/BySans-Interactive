@@ -19,7 +19,5 @@
 /Math/stake_engine_math_v1.zip
 /Interface/patch_v2_phase1.py
 
-# Raw Design & Brand Source Kits at repo root ONLY (anchored so web/assets/ is NEVER ignored!)
-/Assets/
-/Brand/
+# Convenience root-level duplicate ZIPs in upload mirror (tracked copies live in packages-final/)
 /stake_engine_*_final.zip
