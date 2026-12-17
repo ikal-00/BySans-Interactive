@@ -24,13 +24,14 @@
 
     const params = new URLSearchParams(window.location.search);
     const isReplay = params.get('replay') === 'true';
-    const isEs = () => (controls.getLang ? controls.getLang() === 'es' : (params.get('lang') || '').toLowerCase().startsWith('es'));
+    const getRgs = () => controls.rgs || null;
+    const isSocial = () => !!(getRgs()?.session?.isSocial || params.get('social') === 'true');
+    const isEs = () => !isSocial() && (controls.getLang ? controls.getLang() === 'es' : (params.get('lang') || '').toLowerCase().startsWith('es'));
     if (document.documentElement) {
       document.documentElement.lang = isEs() ? 'es' : 'en';
     }
 
     // Shared RGS, Multi-Currency, Math & OWASP-Safe HTML Escape Helpers
-    const getRgs = () => controls.rgs || null;
     const getCurrSymbol = () => {
       const r = getRgs();
       return r && typeof r.getCurrencySymbol === 'function' ? r.getCurrencySymbol() : '$';
@@ -41,6 +42,12 @@
       if (r && typeof r.formatCurrency === 'function') return r.formatCurrency(n);
       const sign = n < 0 ? '-' : '';
       return `${sign}${getCurrSymbol()}${Math.abs(n).toFixed(2)}`;
+    };
+    const formatBal = val => {
+      const n = Number.isFinite(val) ? val : 0;
+      const r = getRgs();
+      if (r && typeof r.formatBalance === 'function') return r.formatBalance(n);
+      return formatCurr(n);
     };
     const notifyToast = (msg, type = 'info', dur = 3500) => {
       const r = getRgs();
@@ -125,7 +132,7 @@
       if (engine.state === 'PLAYING' && engine.hasCatLife) {
         pills.push(`
           <div class="v2-buff-pill cat-life">
-            <img src="./assets/caja_gato_v7.webp?v=26" width="22" height="22" decoding="async" alt="Astro-Cat" />
+            <img src="./assets/caja_gato_v7.webp?v=27" width="22" height="22" decoding="async" alt="Astro-Cat" />
             <span>${es ? 'ASTRO-CAT · 1 VIDA FELINA' : 'ASTRO-CAT · FELINE LIFE'}</span>
           </div>
         `);
@@ -178,7 +185,7 @@
         if (ev.type === 'NINE_LIVES_SAVE') {
           showEventOverlay(`
             <div class="v2-cat-splash">
-              <img src="./assets/caja_gato_v7.webp?v=26" width="210" height="210" decoding="async" alt="Astro-Cat 9 Lives Save" />
+              <img src="./assets/caja_gato_v7.webp?v=27" width="210" height="210" decoding="async" alt="Astro-Cat 9 Lives Save" />
               <div class="v2-comic-banner cat-theme">
                 ${es ? '¡MIAU! SALVADO POR ASTRO-CAT' : 'MEOW! 9-LIVES SAVE!'}
                 <span class="v2-comic-sub">${es ? '85% MULTIPLICADOR SALVADO · SIGUE EL DESCENSO' : '85% MULTIPLIER SAVED · DESCENT CONTINUES'}</span>
@@ -188,7 +195,7 @@
         } else if (ev.type === 'CAT_LIFE') {
           showEventOverlay(`
             <div class="v2-cat-splash">
-              <img src="./assets/caja_gato_v7.webp?v=26" width="168" height="168" decoding="async" alt="Astro-Cat Life" style="width:168px;height:168px;" />
+              <img src="./assets/caja_gato_v7.webp?v=27" width="168" height="168" decoding="async" alt="Astro-Cat Life" style="width:168px;height:168px;" />
               <div class="v2-comic-banner cat-theme">
                 ${es ? '¡CAJA ASTRO-CAT ACTIVADA!' : 'ASTRO-CAT CRATE UNLOCKED!'}
                 <span class="v2-comic-sub">${es ? '+1 VIDA FELINA GRATIS (BLOQUEA 1 MINA AL 85%)' : '+1 FREE FELINE LIFE (BLOCKS 1 MINE AT 85%)'}</span>
@@ -198,7 +205,7 @@
         } else if (ev.type === 'CAT_BOOST') {
           showEventOverlay(`
             <div class="v2-cat-splash">
-              <img src="./assets/caja_gato_v7.webp?v=26" width="168" height="168" decoding="async" alt="Astro-Cat Purr Boost" style="width:168px;height:168px;" />
+              <img src="./assets/caja_gato_v7.webp?v=27" width="168" height="168" decoding="async" alt="Astro-Cat Purr Boost" style="width:168px;height:168px;" />
               <div class="v2-comic-banner cat-theme">
                 ${es ? '¡PURR BOOST ×1.8!' : 'PURR BOOST ×1.8!'}
                 <span class="v2-comic-sub">${es ? 'ASTRO-CAT MULTIPLICA TU PREMIO ×1.8' : 'ASTRO-CAT BOOSTS YOUR PRIZE ×1.8'}</span>
@@ -224,7 +231,9 @@
           sub = `Revealed ${noun} in Row ${ev.scannedRow} (Gate ${lanes})!`;
         } else if (ev.type === 'MULT_SURGE') {
           title = `⚡ ×${ev.boost} MULTIPLIER BOOST!`;
-          sub = `Your active payout multiplier was boosted by ${ev.boost}×!`;
+          sub = isSocial()
+            ? `Your active win multiplier was boosted by ${ev.boost}×!`
+            : `Your active payout multiplier was boosted by ${ev.boost}×!`;
         } else if (ev.type === 'FREE_SHIELD') {
           title = '🛡️ FREE QUANTUM SHIELD!';
           sub = 'Shield equipped! Blocks 1 mine hit & saves 50% of your multiplier.';
@@ -233,8 +242,12 @@
           sub = 'Super Shield armed! Blocks 1 mine hit & saves 95% of your multiplier.';
         } else if (ev.type === 'CASH_DROP') {
           const amt = typeof ev.cashAmount === 'number' ? formatCurr(ev.cashAmount) : String(ev.cashAmount);
-          title = `💵 +${amt} INSTANT CASH (+${ev.cashMult}×)!`;
-          sub = 'Credited straight to your balance — yours to keep even if you crash!';
+          title = isSocial()
+            ? `✨ +${amt} INSTANT WIN (+${ev.cashMult}×)!`
+            : `💵 +${amt} INSTANT CASH (+${ev.cashMult}×)!`;
+          sub = isSocial()
+            ? 'Added straight to your balance — yours to keep even if you crash!'
+            : 'Credited straight to your balance — yours to keep even if you crash!';
         } else if (ev.type === 'WHEEL_PORTAL') {
           title = '🎡 COSMIC WHEEL BONUS!';
           sub = "Bonus portal opened! Entering Mr. Dollar's Prize Wheel!";
@@ -274,7 +287,8 @@
       engine.onSlotSpin(() => refreshBuffStrip());
     }
 
-    if (isReplay) return; // Keep Replay mode clean without fast-play controls
+    // In Replay mode, skip mounting Auto-Pilot rail, Advanced drawer, and EARN trigger orb
+    // while keeping EARN Arena & window.__edReplayEarn available for earn_* replay playback!
 
     // ------------------------------------------------------------------------
     // 3. Fast-Play Right Rail — Redesigned Premium AUTO Command Pod
@@ -339,20 +353,22 @@
         </button>
       </div>
     `;
-    document.body.appendChild(rail);
+    if (!isReplay) {
+      document.body.appendChild(rail);
+    }
 
-    const autoCard = document.getElementById('v2-auto-card');
-    const autoBadge = document.getElementById('v2-auto-badge');
-    const autoBadgeTxt = document.getElementById('v2-auto-badge-txt');
-    const autoStratTag = document.getElementById('v2-auto-strat-tag');
-    const autoHeroWrap = document.getElementById('v2-auto-hero-wrap');
-    const autoTelemetry = document.getElementById('v2-auto-telemetry');
-    const btnAutoLaunch = document.getElementById('v2-btn-auto-launch');
-    const autoCtaIcon = document.getElementById('v2-auto-cta-icon');
-    const autoCtaLabel = document.getElementById('v2-auto-cta-label');
-    const btnAdvToggle = document.getElementById('v2-btn-advanced-toggle');
-    const advToggleLbl = document.getElementById('v2-adv-toggle-lbl');
-    const advChevron = document.getElementById('v2-adv-chevron');
+    const autoCard = rail.querySelector('#v2-auto-card');
+    const autoBadge = rail.querySelector('#v2-auto-badge');
+    const autoBadgeTxt = rail.querySelector('#v2-auto-badge-txt');
+    const autoStratTag = rail.querySelector('#v2-auto-strat-tag');
+    const autoHeroWrap = rail.querySelector('#v2-auto-hero-wrap');
+    const autoTelemetry = rail.querySelector('#v2-auto-telemetry');
+    const btnAutoLaunch = rail.querySelector('#v2-btn-auto-launch');
+    const autoCtaIcon = rail.querySelector('#v2-auto-cta-icon');
+    const autoCtaLabel = rail.querySelector('#v2-auto-cta-label');
+    const btnAdvToggle = rail.querySelector('#v2-btn-advanced-toggle');
+    const advToggleLbl = rail.querySelector('#v2-adv-toggle-lbl');
+    const advChevron = rail.querySelector('#v2-adv-chevron');
 
     // ------------------------------------------------------------------------
     // 4. Advanced Auto-Pilot State Machine & Configuration Panel
@@ -449,7 +465,7 @@
             <button type="button" class="v2-adv-strat-btn ${apState.strategy === 'AGGRESSIVE' ? 'active' : ''}" data-strat="AGGRESSIVE">
               <span class="v2-strat-icon" aria-hidden="true">⚡</span>
               <span class="v2-strat-name">${es ? 'AGRESIVO' : 'AGGRESSIVE'}</span>
-              <span class="v2-strat-desc">${es ? 'Multiplicador Máx' : 'High Payout'}</span>
+              <span class="v2-strat-desc">${es ? 'Multiplicador Máx' : (isSocial() ? 'High Win' : 'High Payout')}</span>
             </button>
             <button type="button" class="v2-adv-strat-btn ${apState.strategy === 'RANDOM' ? 'active' : ''}" data-strat="RANDOM">
               <span class="v2-strat-icon" aria-hidden="true">🎲</span>
@@ -488,7 +504,7 @@
 
         <div class="v2-adv-section">
           <div class="v2-adv-section-title">
-            <label for="v2-adv-rows-slider"><span aria-hidden="true">🏆</span> ${es ? 'COBRAR TRAS FILAS (CASHOUT)' : 'CASHOUT AFTER ROWS'}</label>
+            <label for="v2-adv-rows-slider"><span aria-hidden="true">🏆</span> ${isSocial() ? 'COLLECT AFTER ROWS' : (es ? 'COBRAR TRAS FILAS (CASHOUT)' : 'CASHOUT AFTER ROWS')}</label>
             <strong id="v2-adv-rows-val">${apState.targetRows} ${es ? (apState.targetRows === 1 ? 'FILA' : 'FILAS') : (apState.targetRows === 1 ? 'ROW' : 'ROWS')} (~${multEstimate.toFixed(2)}×)</strong>
           </div>
           <input type="range" class="v2-adv-range" id="v2-adv-rows-slider" min="1" max="10" value="${apState.targetRows}" />
@@ -517,7 +533,7 @@
             <label class="v2-adv-toggle-row">
               <div class="v2-toggle-info">
                 <span class="v2-toggle-title"><span aria-hidden="true">🛡️</span> ${es ? 'Escudo Cuántico Automático' : 'Auto Quantum Shield'}</span>
-                <span class="v2-toggle-desc">${es ? 'Compra escudo (+25%) antes de cada lanzamiento' : 'Buy shield (+25%) before each round if inactive'}</span>
+                <span class="v2-toggle-desc">${isSocial() ? 'Enable shield (+25%) before each round if inactive' : (es ? 'Activa escudo (+25%) antes de cada lanzamiento' : 'Activate shield (+25%) before each round if inactive')}</span>
               </div>
               <input type="checkbox" class="v2-adv-checkbox" id="v2-adv-auto-shield" ${apState.autoShield ? 'checked' : ''} />
             </label>
@@ -670,21 +686,24 @@
         notifyToast(es ? 'Nueva semilla criptográfica generada.' : 'New cryptographic seed generated.', 'info', 2000);
       });
 
-      // Panel CTA
+      // Panel CTA (2-step confirmation required before starting autoplay)
       advPanel.querySelector('#v2-adv-btn-run')?.addEventListener('click', () => {
         if (apState.running) {
           stopAutoPilot();
         } else {
-          startAutoPilot();
-          if (window.innerWidth <= 768) {
-            toggleAdvancedPanel(false);
-          }
+          requestAutoPilotStart(() => {
+            if (window.innerWidth <= 768) {
+              toggleAdvancedPanel(false);
+            }
+          });
         }
       });
     }
 
-    document.body.appendChild(advPanel);
-    renderAdvancedPanelContent();
+    if (!isReplay) {
+      document.body.appendChild(advPanel);
+      renderAdvancedPanelContent();
+    }
 
     function toggleAdvancedPanel(forceState) {
       const wasOpen = apState.panelOpen;
@@ -993,10 +1012,12 @@
 
       const willShield = apState.autoShield || engine.shieldPurchased;
       const baseBet = Math.max(0, Number(engine.betAmount) || 0);
-      const requiredCost = Math.round(baseBet * (willShield ? 1.25 : 1) * 100) / 100;
-      if (requiredCost <= 0 || engine.balance + 1e-6 < requiredCost) {
+      const requiredCost = Math.round(baseBet * (willShield ? 1.25 : 1) * 1e6) / 1e6;
+      if (requiredCost <= 0 || engine.balance + 1e-9 < requiredCost) {
         notifyToast(
-          isEs() ? 'Saldo insuficiente para continuar Auto-Pilot.' : 'Insufficient balance to continue Auto-Pilot.',
+          isSocial()
+            ? 'Insufficient coins to continue Auto-Pilot.'
+            : (isEs() ? 'Saldo insuficiente para continuar Auto-Pilot.' : 'Insufficient balance to continue Auto-Pilot.'),
           'warning',
           3500
         );
@@ -1018,12 +1039,59 @@
       scheduleNextAutoTick(apState.intensity === 'QUANTUM' ? 160 : apState.intensity === 'TURBO' ? 300 : 720);
     }
 
+    // 2-Step Confirmation before activating Auto-Pilot (Engine Approval Compliance)
+    function requestAutoPilotStart(onStarted) {
+      if (apState.running) return;
+      if (earnState?.running) {
+        notifyToast(
+          isEs() ? 'Detén el modo EARN antes de iniciar Auto-Pilot.' : 'Stop EARN mode before starting Auto-Pilot.',
+          'warning',
+          3000
+        );
+        return;
+      }
+      const es = isEs();
+      const soc = isSocial();
+      const willShield = apState.autoShield || engine.shieldPurchased;
+      const baseAmt = Math.max(0, Number(engine.betAmount) || 0);
+      const perRound = Math.round(baseAmt * (willShield ? 1.25 : 1) * 1e6) / 1e6;
+      const roundsTxt = apState.roundsLimit === Infinity ? (es ? 'Ilimitadas (∞)' : 'Unlimited (∞)') : String(apState.roundsLimit);
+      const estMult = calcRowMult(apState.targetRows, engine.minesCount || 1);
+      const rows = [
+        [es ? 'Rondas' : 'Rounds', roundsTxt],
+        [es ? 'Estrategia / Velocidad' : 'Strategy / Speed', `${apState.strategy} · ${apState.intensity}`],
+        [soc ? 'Play per Round' : (es ? 'Monto por Ronda' : 'Per Round'), formatCurr(perRound)],
+        [soc ? 'Auto-Collect Target' : (es ? 'Objetivo de Filas' : 'Target Rows'), `${apState.targetRows} (~${estMult.toFixed(2)}×)`],
+      ];
+      if (apState.stopProfit > 0) rows.push([es ? 'Stop Ganancia' : 'Stop on Win', `+${formatCurr(apState.stopProfit)}`]);
+      if (apState.stopLoss > 0) rows.push([es ? 'Stop Pérdida' : 'Stop on Loss', `-${formatCurr(apState.stopLoss)}`]);
+      if (typeof window.__edConfirmAction === 'function') {
+        window.__edConfirmAction({
+          badge: 'AUTO PILOT',
+          title: es ? 'Confirmar Piloto Automático' : 'Confirm Auto-Pilot',
+          subtitle: soc
+            ? 'Review your automated play settings before starting.'
+            : (es ? 'Revisa tu configuración automática antes de iniciar.' : 'Review your autoplay settings before starting.'),
+          accent: 'emerald',
+          rows,
+          confirmLabel: es ? 'Confirmar e Iniciar' : 'Confirm & Start',
+          onConfirm: () => {
+            startAutoPilot();
+            if (typeof onStarted === 'function') onStarted();
+          },
+        });
+      } else {
+        startAutoPilot();
+        if (typeof onStarted === 'function') onStarted();
+      }
+    }
+
     // ------------------------------------------------------------------------
     // 7. Wire UI Events & Key Controls
     // ------------------------------------------------------------------------
     btnAutoLaunch.addEventListener('click', () => {
       if (apState.running) stopAutoPilot();
-      else startAutoPilot();
+      else requestAutoPilotStart();
     });
 
     btnAdvToggle.addEventListener('click', () => {
@@ -1115,8 +1183,17 @@
       }
       return getCurrSymbol() + n.toLocaleString('en-US', {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        maximumFractionDigits: 6,
       });
+    }
+
+    function fmtBalanceExact(val) {
+      const n = Number.isFinite(val) ? val : 0;
+      const r = getRgs();
+      if (r && typeof r.formatBalance === 'function') {
+        return r.formatBalance(n);
+      }
+      return fmtMoneyExact(n);
     }
 
     function fmtPct(prob01) {
@@ -1620,7 +1697,7 @@
           <span class="v2-earn-title">HOW MUCH DO YOU WANT TO EARN</span>
         </div>
         <div class="v2-earn-header-right">
-          <span class="v2-earn-balance-pill" id="v2-earn-bal">${escapeHtml(fmtMoneyExact(engine.balance))}</span>
+          <span class="v2-earn-balance-pill" id="v2-earn-bal">${escapeHtml(fmtBalanceExact(engine.balance))}</span>
           <button type="button" class="v2-earn-icon-btn" id="v2-earn-size-btn" title="${initEs ? 'Cambiar tamaño' : 'Cycle window size'}" aria-label="${initEs ? 'Cambiar tamaño' : 'Cycle window size'}">⤢</button>
           <button type="button" class="v2-earn-icon-btn" id="v2-earn-close-btn" title="${initEs ? 'Cerrar' : 'Close'}" aria-label="${initEs ? 'Cerrar' : 'Close'}">✕</button>
         </div>
@@ -1630,14 +1707,14 @@
         <div class="v2-earn-grid-2">
           <div class="v2-earn-field">
             <div class="v2-earn-label-row">
-              <label class="v2-earn-label" id="v2-earn-lbl-bet" for="v2-earn-bet">${initEs ? 'APUESTA' : 'BET'}</label>
+              <label class="v2-earn-label" id="v2-earn-lbl-bet" for="v2-earn-bet">${isSocial() ? 'PLAY' : (initEs ? 'APUESTA' : 'BET')}</label>
             </div>
             <div class="v2-earn-input-box">
               <span class="v2-earn-curr" aria-hidden="true">${earnCurrSym}</span>
-              <input id="v2-earn-bet" class="v2-earn-input" type="number" inputmode="decimal" min="0.01" step="0.5" value="1" />
+              <input id="v2-earn-bet" class="v2-earn-input" type="number" inputmode="decimal" min="0.000001" step="any" value="1" />
               <div class="v2-earn-mini-actions">
-                <button type="button" class="v2-earn-chip" data-bet-act="half" aria-label="${initEs ? 'Mitad de apuesta' : 'Half bet'}">½</button>
-                <button type="button" class="v2-earn-chip" data-bet-act="double" aria-label="${initEs ? 'Duplicar apuesta' : 'Double bet'}">2×</button>
+                <button type="button" class="v2-earn-chip" data-bet-act="half" aria-label="${isSocial() ? 'Half play' : (initEs ? 'Mitad de apuesta' : 'Half bet')}">½</button>
+                <button type="button" class="v2-earn-chip" data-bet-act="double" aria-label="${isSocial() ? 'Double play' : (initEs ? 'Duplicar apuesta' : 'Double bet')}">2×</button>
               </div>
             </div>
           </div>
@@ -1653,7 +1730,7 @@
             </div>
             <div class="v2-earn-input-box">
               <span class="v2-earn-curr" aria-hidden="true">${earnCurrSym}</span>
-              <input id="v2-earn-target" class="v2-earn-input" type="number" inputmode="decimal" min="0.02" step="10" value="1000" />
+              <input id="v2-earn-target" class="v2-earn-input" type="number" inputmode="decimal" min="0.000002" step="any" value="1000" />
             </div>
           </div>
         </div>
@@ -1751,31 +1828,36 @@
     const elDragHandle = earnWin.querySelector('#v2-earn-drag-handle');
     const earnCtx = elCanvas.getContext('2d');
 
-    // Sync live balance badge
+    // Sync live balance badge & currency prefix symbols
     function syncEarnBalance() {
-      elEarnBal.textContent = fmtMoneyExact(engine.balance);
+      elEarnBal.textContent = fmtBalanceExact(engine.balance);
+      const sym = getCurrSymbol();
+      earnWin.querySelectorAll('.v2-earn-curr').forEach(el => {
+        el.textContent = sym;
+      });
     }
     if (typeof engine.onBalanceChange === 'function') {
       engine.onBalanceChange(() => syncEarnBalance());
     }
 
-    // 8.3 Compute Exact Limbo Math (Integer-Cent Fintech Precision + Exact Binary RGS Tiers) & Sync Minimalist Readouts
+    // 8.3 Compute Exact Limbo Math (Full Micro-Unit Precision + Exact Binary RGS Tiers) & Sync Minimalist Readouts
     function getEarnMath() {
       const rawBet = parseFloat(elBetIn.value);
       const rawTarget = parseFloat(elTargetIn.value);
       const rawTries = parseFloat(elTriesIn.value);
       const bet = Number.isFinite(rawBet) && rawBet > 0
-        ? Math.floor(rawBet * 100 + 1e-9) / 100
+        ? Math.round(rawBet * 1e6) / 1e6
         : 0;
       const typedTargetWin = Number.isFinite(rawTarget) && rawTarget > 0
-        ? Math.round(rawTarget * 100) / 100
+        ? Math.round(rawTarget * 1e6) / 1e6
         : 0;
       const attempts = Number.isFinite(rawTries)
         ? Math.max(1, Math.min(1000, Math.round(rawTries)))
         : 1;
-      const rawMult = bet >= 0.01 && typedTargetWin > 0 ? typedTargetWin / bet : 0;
+      const minBetAllowed = Math.max(1e-6, Math.min(0.01, Number(getRgs()?.betConfig?.minBet) || 0.01));
+      const rawMult = bet >= minBetAllowed && typedTargetWin > 0 ? typedTargetWin / bet : 0;
       const isLiveRgs = !!getRgs()?.session?.isLiveRGS;
-      const validBet = bet >= 0.01 && bet <= engine.balance + 1e-6;
+      const validBet = bet >= minBetAllowed && bet <= engine.balance + 1e-9;
       const minAllowedMult = isLiveRgs ? EARN_RGS_TIERS[0].mult : EARN_MIN_MULT;
       const validMult = Number.isFinite(rawMult) && rawMult >= minAllowedMult - 1e-6 && rawMult <= EARN_MAX_MULT + 1e-6;
 
@@ -1786,7 +1868,7 @@
       if (isLiveRgs && validMult) {
         const tier = pickNearestEarnTier(rawMult);
         mult = tier.mult;
-        targetWin = Math.round(bet * tier.mult * 100) / 100;
+        targetWin = Math.round(bet * tier.mult * 1e6) / 1e6;
         rgsMode = tier.mode;
         snapped = Math.abs(rawMult - tier.mult) > 0.01;
       }
@@ -1794,8 +1876,8 @@
       const winProb = validMult ? Math.min(0.9505, EARN_RTP / mult) : 0;
       const cumProb = validMult && winProb > 0 ? -Math.expm1(attempts * Math.log1p(-winProb)) : 0;
       const oddsOneIn = winProb > 0 ? 1 / winProb : Infinity;
-      const maxCost = Math.round(bet * attempts * 100) / 100;
-      const netFirstHit = Math.round((targetWin - bet) * 100) / 100;
+      const maxCost = Math.round(bet * attempts * 1e6) / 1e6;
+      const netFirstHit = Math.round((targetWin - bet) * 1e6) / 1e6;
       return {
         bet,
         targetWin,
@@ -1806,6 +1888,7 @@
         rgsMode,
         snapped,
         minAllowedMult,
+        minBetAllowed,
         isLiveRgs,
         validBet,
         validMult,
@@ -1819,12 +1902,13 @@
 
     function syncEarnReadout(rebuildPathsIfNeeded = false) {
       const es = isEs();
+      const soc = isSocial();
       const m = getEarnMath();
       earnState.bet = m.bet;
       earnState.targetWin = m.targetWin;
       earnState.attempts = m.attempts;
 
-      earnWin.querySelector('#v2-earn-lbl-bet').textContent = es ? 'APUESTA' : 'BET';
+      earnWin.querySelector('#v2-earn-lbl-bet').textContent = soc ? 'PLAY' : (es ? 'APUESTA' : 'BET');
       earnWin.querySelector('#v2-earn-lbl-target').textContent = es ? 'QUIERO GANAR' : 'TARGET WIN';
       earnWin.querySelector('#v2-earn-lbl-tries').textContent = es ? 'INTENTOS' : 'ATTEMPTS';
       earnWin.querySelector('#v2-earn-mk-mult').textContent = es ? 'MULTIPLICADOR' : 'MULTIPLIER';
@@ -1832,6 +1916,7 @@
       elMkCum.textContent = es
         ? (m.attempts === 1 ? 'EN 1 INTENTO' : `EN ${m.attempts} INTENTOS`)
         : (m.attempts === 1 ? 'IN 1 TRY' : `IN ${m.attempts} TRIES`);
+      syncEarnBalance();
 
       elMvMult.textContent = m.mult > 0 ? fmtMult(m.mult) : '—';
       elMvProb.textContent = m.validMult ? fmtPct(m.winProb) : '—';
@@ -1854,10 +1939,12 @@
         elCostTxt.textContent = m.bet > 0
           ? `${fmtMoney(m.bet * m.minAllowedMult)} – ${fmtMoney(m.bet * EARN_MAX_MULT)}`
           : '';
-      } else if (m.bet > engine.balance + 1e-6) {
+      } else if (m.bet > engine.balance + 1e-9) {
         elSubMeta.classList.add('warn');
-        elOddsTxt.textContent = es ? 'Saldo insuficiente para esta apuesta' : 'Insufficient balance for bet';
-        elCostTxt.textContent = `${es ? 'Saldo' : 'Balance'}: ${fmtMoneyExact(engine.balance)}`;
+        elOddsTxt.textContent = soc
+          ? 'Insufficient coins for this play'
+          : (es ? 'Saldo insuficiente para esta apuesta' : 'Insufficient balance for bet');
+        elCostTxt.textContent = `${es ? 'Saldo' : 'Balance'}: ${fmtBalanceExact(engine.balance)}`;
       } else {
         elSubMeta.classList.remove('warn');
         const oddsFmt = m.oddsOneIn >= 100
@@ -1865,7 +1952,7 @@
           : m.oddsOneIn.toFixed(2);
         elOddsTxt.textContent = es ? `1 en ${oddsFmt} / intento` : `1 in ${oddsFmt} / try`;
         elCostTxt.textContent = m.isLiveRgs
-          ? `${es ? 'RGS Certificado' : 'Certified RGS'} (${fmtMult(m.mult)}) · ${es ? 'Pago' : 'Pays'} ${fmtMoney(m.targetWin)}`
+          ? `${es ? 'RGS Certificado' : 'Certified RGS'} (${fmtMult(m.mult)}) · ${soc ? 'Wins' : (es ? 'Premio' : 'Wins')} ${fmtMoney(m.targetWin)}`
           : (es
             ? `Máx. ${fmtMoney(m.maxCost)} · Neto +${fmtMoney(m.netFirstHit)}`
             : `Max ${fmtMoney(m.maxCost)} · Net +${fmtMoney(m.netFirstHit)}`);
@@ -2424,7 +2511,7 @@
     function startEarnRun() {
       if (earnState.running) return;
       const m = getEarnMath();
-      if (!m.validMult || m.bet < 0.01 || engine.balance + 1e-6 < m.bet) {
+      if (!m.validMult || m.bet < m.minBetAllowed || engine.balance + 1e-9 < m.bet) {
         syncEarnReadout(false);
         return;
       }
@@ -2533,7 +2620,7 @@
           if (isLiveRgsRound) {
             finalizeEarnRgsIfPending(true);
           } else {
-            engine.setBalance(Math.round((engine.balance + payoutAmount) * 100) / 100);
+            engine.setBalance(Math.round((engine.balance + payoutAmount) * 1e6) / 1e6);
           }
           if (controls.updateUI) controls.updateUI();
           syncEarnBalance();
@@ -2637,7 +2724,7 @@
               exactMultX = Math.abs(rawPayoutMult - m.mult) < Math.abs(asCentsX - m.mult) ? rawPayoutMult : asCentsX;
             }
             const isWin = exactMultX > 0;
-            const payoutAmount = isWin ? Math.round(m.bet * exactMultX * 100) / 100 : 0;
+            const payoutAmount = isWin ? Math.round(m.bet * exactMultX * 1e6) / 1e6 : 0;
             const glideEv = Array.isArray(res.state) ? res.state.find(ev => ev && ev.type === 'earn_path_glide') : null;
             const chosenPath = (glideEv && Number.isInteger(glideEv.pathIndex) && earnState.selectedMask[glideEv.pathIndex])
               ? glideEv.pathIndex
@@ -2653,9 +2740,9 @@
         return;
       }
 
-      // SANDBOX / DEMO MODE: Exact cent debit + 53-bit Crypto RNG (Certified 96.00% RTP)
+      // SANDBOX / DEMO MODE: Exact micro-unit debit + 53-bit Crypto RNG (Certified 96.00% RTP)
       earnState.currentAttempt += 1;
-      engine.setBalance(Math.round((engine.balance - m.bet) * 100) / 100);
+      engine.setBalance(Math.round((engine.balance - m.bet) * 1e6) / 1e6);
       if (controls.updateUI) controls.updateUI();
       syncEarnBalance();
       elLiveStep.textContent = `${earnState.currentAttempt} / ${m.attempts}`;
@@ -2674,9 +2761,94 @@
           targetProgress = Math.min(0.95, 0.24 + 0.70 * Math.max(0, Math.min(1, logR)));
         }
       }
-      const payoutAmount = Math.round(m.targetWin * 100) / 100;
+      const payoutAmount = Math.round(m.targetWin * 1e6) / 1e6;
       executeEarnGlide(m, isWin, payoutAmount, targetProgress, fallbackPath, false, myRunToken);
     }
+
+    // 8.7B Dedicated Replay Mode Driver for all 14 earn_* modes (Popout S & Desktop ready!)
+    window.__edReplayEarn = opts => new Promise(resolve => {
+      const bet = Math.max(1e-6, Number(opts?.bet) || 1);
+      const tMult = Math.max(1.5, Number(opts?.targetMult) || 10);
+      const payoutMult = Math.max(0, Number(opts?.payoutMult) || 0);
+      const totalWin = Number.isFinite(Number(opts?.totalWin)) ? Number(opts.totalWin) : Math.round(bet * payoutMult * 1e6) / 1e6;
+      const hitGoal = !!opts?.hitGoal || payoutMult > 0;
+      const targetProgress = hitGoal ? 1.0 : Math.max(0.14, Math.min(0.92, Number(opts?.stopProgress) || 0.62));
+      const chosenPath = Number.isInteger(opts?.pathIndex) ? Math.max(0, Math.min(4, opts.pathIndex)) : 2;
+
+      earnState.open = true;
+      earnState.view = 'arena';
+      earnState.running = false;
+      earnState.bet = bet;
+      earnState.targetWin = Math.round(bet * tMult * 1e6) / 1e6;
+      earnState.attempts = 1;
+      earnState.currentAttempt = 1;
+      earnState.lastResult = null;
+      earnState.lastWinAmount = hitGoal ? totalWin : 0;
+      earnState.activePathIdx = chosenPath;
+      earnState.arrowProgress = 0;
+      earnState.selectedMask = [true, false, true, false, true];
+      earnState.selectedMask[chosenPath] = true;
+
+      earnWin.classList.add('is-open', 'view-arena', 'is-replay-arena');
+      const { vw, vh } = getViewportSize();
+      const isMini = vh <= 320 && vw > vh;
+      const topPad = isMini ? 28 : 54;
+      const botPad = isMini ? 44 : 88;
+      const w = isMini ? Math.min(vw - 16, 360) : Math.min(420, vw - 24);
+      const h = Math.max(118, Math.min(380, vh - topPad - botPad));
+      earnWin.style.width = `${Math.round(w)}px`;
+      earnWin.style.height = `${Math.round(h)}px`;
+      earnWin.style.left = `${Math.max(6, Math.round((vw - w) * 0.5))}px`;
+      earnWin.style.top = `${topPad}px`;
+      elEarnBal.style.display = 'none';
+      elSizeBtn.style.display = 'none';
+      elCloseBtn.style.display = 'none';
+      elLiveSummary.textContent = `${fmtMoney(bet)} → ${fmtMoney(earnState.targetWin)} · ${fmtMult(tMult)}`;
+      elLiveStep.textContent = isEs() ? 'REPLAY 1 / 1' : 'REPLAY 1 / 1';
+      elLiveStep.style.color = '#38bdf8';
+
+      requestAnimationFrame(() => {
+        rebuildCandidatePolylines();
+        renderEarnCanvas();
+        earnAudio.arrowDepart();
+        const dur = isMini ? 880 : 1050;
+        const t0 = performance.now();
+        const step = now => {
+          const rawT = Math.min(1, (now - t0) / dur);
+          const eased = hitGoal
+            ? (rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2)
+            : 1 - Math.pow(1 - rawT, 2.35);
+          earnState.arrowProgress = targetProgress * eased;
+          renderEarnCanvas(now);
+          if (rawT < 1) {
+            earnState.rafId = requestAnimationFrame(step);
+            return;
+          }
+          earnState.rafId = null;
+          earnState.arrowProgress = targetProgress;
+          if (hitGoal) {
+            earnState.lastResult = 'win';
+            earnState.lastWinAmount = totalWin;
+            earnState.goalPulseStart = performance.now();
+            elLiveStep.textContent = `+${fmtMoney(totalWin)}`;
+            elLiveStep.style.color = '#2dd4bf';
+            earnAudio.goalWin(tMult);
+          } else {
+            earnState.lastResult = 'done';
+            elLiveStep.textContent = fmtMoney(0);
+            elLiveStep.style.color = '#94a3b8';
+            earnAudio.softSettle(targetProgress);
+          }
+          renderEarnCanvas(performance.now());
+          setTimeout(() => {
+            earnWin.classList.remove('is-open', 'view-arena', 'is-replay-arena');
+            earnState.open = false;
+            resolve();
+          }, 950);
+        };
+        earnState.rafId = requestAnimationFrame(step);
+      });
+    });
 
     // 8.8 Window Open/Close, Dragging & Smooth Resizing (Mobile + Desktop Viewport Aware)
     function getViewportSize() {
@@ -2956,7 +3128,8 @@
     });
     elBetIn.addEventListener('blur', () => {
       const v = parseFloat(elBetIn.value);
-      const norm = Number.isFinite(v) && v >= 0.01 ? Math.floor(v * 100 + 1e-9) / 100 : 0.1;
+      const minB = Math.max(1e-6, Math.min(0.01, Number(getRgs()?.betConfig?.minBet) || 0.01));
+      const norm = Number.isFinite(v) && v >= minB ? Math.round(v * 1e6) / 1e6 : Math.max(minB, Number(getRgs()?.betConfig?.defaultBetLevel) || 1);
       elBetIn.value = String(norm);
       syncEarnReadout(true);
     });
@@ -2966,11 +3139,12 @@
     });
     elTargetIn.addEventListener('blur', () => {
       const v = parseFloat(elTargetIn.value);
-      const bet = Math.max(0.01, Math.floor((parseFloat(elBetIn.value) || 1) * 100 + 1e-9) / 100);
-      let norm = Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : Math.round(bet * 10 * 100) / 100;
+      const minB = Math.max(1e-6, Math.min(0.01, Number(getRgs()?.betConfig?.minBet) || 0.01));
+      const bet = Math.max(minB, Math.round((parseFloat(elBetIn.value) || 1) * 1e6) / 1e6);
+      let norm = Number.isFinite(v) && v > 0 ? Math.round(v * 1e6) / 1e6 : Math.round(bet * 10 * 1e6) / 1e6;
       if (getRgs()?.session?.isLiveRGS && norm / bet >= EARN_RGS_TIERS[0].mult && norm / bet <= EARN_MAX_MULT) {
         const tier = pickNearestEarnTier(norm / bet);
-        norm = Math.round(bet * tier.mult * 100) / 100;
+        norm = Math.round(bet * tier.mult * 1e6) / 1e6;
       }
       elTargetIn.value = String(norm);
       syncEarnReadout(true);
@@ -2989,10 +3163,11 @@
     earnWin.querySelectorAll('[data-bet-act]').forEach(btn => {
       btn.addEventListener('click', () => {
         earnAudio.uiTap(btn.dataset.betAct === 'half' ? 0.92 : 1.12);
-        const cur = Math.max(0.1, parseFloat(elBetIn.value) || 1);
+        const minB = Math.max(1e-6, Math.min(0.01, Number(getRgs()?.betConfig?.minBet) || 0.01));
+        const cur = Math.max(minB, parseFloat(elBetIn.value) || 1);
         const next = btn.dataset.betAct === 'half'
-          ? Math.max(0.1, Math.round(cur * 50) / 100)
-          : Math.min(Math.max(0.1, engine.balance), Math.round(cur * 200) / 100);
+          ? Math.max(minB, Math.round(cur * 0.5 * 1e6) / 1e6)
+          : Math.min(Math.max(minB, engine.balance), Math.round(cur * 2 * 1e6) / 1e6);
         elBetIn.value = String(next);
         syncEarnReadout(true);
       });
@@ -3002,8 +3177,9 @@
       btn.addEventListener('click', () => {
         const mult = parseFloat(btn.dataset.multSet) || 100;
         earnAudio.uiTap(mult >= 1000 ? 1.22 : mult >= 100 ? 1.08 : 0.96);
-        const bet = Math.max(0.1, parseFloat(elBetIn.value) || 1);
-        const nextTarget = Math.round(bet * mult * 100) / 100;
+        const minB = Math.max(1e-6, Math.min(0.01, Number(getRgs()?.betConfig?.minBet) || 0.01));
+        const bet = Math.max(minB, parseFloat(elBetIn.value) || 1);
+        const nextTarget = Math.round(bet * mult * 1e6) / 1e6;
         elTargetIn.value = String(nextTarget);
         syncEarnReadout(true);
       });
@@ -3025,7 +3201,33 @@
         stopEarnRun('stopped');
       } else {
         earnAudio.primaryClick(false);
-        startEarnRun();
+        const m = getEarnMath();
+        if (!m.validMult || m.bet < m.minBetAllowed || engine.balance + 1e-9 < m.bet) {
+          syncEarnReadout(false);
+          return;
+        }
+        if (m.attempts > 1 && typeof window.__edConfirmAction === 'function') {
+          const es = isEs();
+          const soc = isSocial();
+          window.__edConfirmAction({
+            badge: 'EARN TARGET',
+            title: es ? 'Confirmar Secuencia EARN' : 'Confirm EARN Sequence',
+            subtitle: soc
+              ? 'Review your target play configuration before starting.'
+              : (es ? 'Revisa tu configuración de intentos antes de iniciar.' : 'Review your multi-attempt target setup before starting.'),
+            accent: 'teal',
+            rows: [
+              [soc ? 'Play per Attempt' : (es ? 'Monto por Intento' : 'Per Attempt'), fmtMoney(m.bet)],
+              [es ? 'Objetivo' : 'Target Win', `${fmtMoney(m.targetWin)} (${fmtMult(m.mult)})`],
+              [es ? 'Intentos' : 'Attempts', String(m.attempts)],
+              [soc ? 'Max Total Play' : (es ? 'Máximo Total' : 'Max Total'), fmtMoney(m.maxCost)],
+            ],
+            confirmLabel: es ? 'Confirmar e Iniciar' : 'Confirm & Start',
+            onConfirm: () => startEarnRun(),
+          });
+        } else {
+          startEarnRun();
+        }
       }
     });
 
@@ -3065,7 +3267,7 @@
       const inInput = tag === 'INPUT' || tag === 'TEXTAREA';
 
       if (!earnState.open) {
-        if (!inInput && !(controls.isModalOpen && controls.isModalOpen()) && (e.key === 'e' || e.key === 'E')) {
+        if (!isReplay && !inInput && !(controls.isModalOpen && controls.isModalOpen()) && (e.key === 'e' || e.key === 'E')) {
           e.preventDefault();
           openEarnWindow();
         }

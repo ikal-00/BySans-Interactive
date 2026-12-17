@@ -1752,10 +1752,25 @@ label,
 .fintech-bet-input-box {
   min-width: 0;
 }
+.fintech-bet-input-box {
+  padding: 0 6px 0 10px;
+  gap: 4px;
+}
+.fintech-currency-sign {
+  font-size: 0.92rem;
+}
 .fintech-bet-input-box input[type="number"] {
   min-width: 0 !important;
   width: 0 !important;
   flex: 1 1 0% !important;
+  font-size: clamp(0.88rem, 1.05vw, 1.02rem);
+}
+.fintech-quick-segments {
+  gap: 4px;
+}
+.fintech-quick-pill {
+  min-width: 31px;
+  padding: 0 6px;
 }
 
 /* 9.1 Desktop 16:9 Compact Height (Escritorio 1200×675) */
@@ -3418,5 +3433,476 @@ body.rules-modal-open .bonus-buy-circular-btn {
   .v2-pandora-card {
     animation: none !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================================
+   11. Engine Approval v2.7 — Visual Game Rules Paytable, 2-Step Confirmation
+       Modal & Full Replay Layout (Desktop, Mobile, Popout L & Popout S 400×225)
+   ============================================================================ */
+
+/* 11.1 Visual Symbol & Feature Paytable inside Game Rules */
+.rules-assets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.rules-asset-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.rules-asset-media {
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.18), rgba(7, 11, 20, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.rules-asset-media img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
+}
+.rules-asset-copy {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rules-asset-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rules-asset-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+}
+.rules-asset-badge {
+  font-family: 'Share Tech Mono', ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.12);
+  border: 1px solid rgba(45, 212, 191, 0.34);
+  border-radius: 5px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+.rules-asset-desc {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.38;
+  color: #cbd5e1;
+}
+.rules-modes-table th,
+.rules-modes-table td {
+  font-size: 0.74rem !important;
+  padding: 6px 8px !important;
+  white-space: nowrap;
+}
+.rules-modes-table td.muted {
+  white-space: normal;
+  min-width: 140px;
+}
+.rules-table-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.rules-payout-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.rules-payout-item {
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.rules-payout-item strong {
+  color: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .rules-assets-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* 11.2 2-Step Confirmation Modal (Bonus Modes, Auto-Pilot & EARN) */
+.ed-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.ed-confirm-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 7, 15, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.ed-confirm-card {
+  position: relative;
+  z-index: 2;
+  width: min(390px, calc(100vw - 20px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  background: linear-gradient(180deg, #111c2b 0%, #0a101a 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.36);
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #f8fafc;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.ed-confirm-card.accent-amber {
+  border-color: rgba(245, 158, 11, 0.52);
+}
+.ed-confirm-card.accent-purple {
+  border-color: rgba(168, 85, 247, 0.52);
+}
+.ed-confirm-card.accent-emerald {
+  border-color: rgba(16, 185, 129, 0.52);
+}
+.ed-confirm-card.accent-teal {
+  border-color: rgba(45, 212, 191, 0.52);
+}
+.ed-confirm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ed-confirm-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ed-confirm-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(45, 212, 191, 0.38);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.ed-confirm-card.accent-amber .ed-confirm-badge {
+  color: #fde047;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+.ed-confirm-card.accent-purple .ed-confirm-badge {
+  color: #e9d5ff;
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(168, 85, 247, 0.45);
+}
+.ed-confirm-title {
+  margin: 0;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+.ed-confirm-x {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ed-confirm-x:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.ed-confirm-sub {
+  margin: 7px 0 10px;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: #94a3b8;
+}
+.ed-confirm-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(5, 9, 17, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+}
+.ed-confirm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+.ed-confirm-row span {
+  color: #94a3b8;
+}
+.ed-confirm-row strong {
+  color: #f8fafc;
+  font-family: 'Share Tech Mono', ui-monospace, monospace;
+  font-weight: 700;
+}
+.ed-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 8px;
+}
+.ed-confirm-btn {
+  height: 38px;
+  border-radius: 9px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.ed-confirm-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+.ed-confirm-btn.cancel {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+}
+.ed-confirm-btn.primary {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #031910;
+}
+.ed-confirm-card.accent-amber .ed-confirm-btn.primary {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: #1c1002;
+}
+.ed-confirm-card.accent-purple .ed-confirm-btn.primary {
+  background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+  color: #ffffff;
+}
+.ed-confirm-card.accent-cyan .ed-confirm-btn.primary,
+.ed-confirm-card.accent-teal .ed-confirm-btn.primary {
+  background: linear-gradient(135deg, #2dd4bf 0%, #0ea5e9 100%);
+  color: #03151e;
+}
+.ed-confirm-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* 11.3 Replay Mode Dock & Popout S (400×225) Compatibility */
+body.ed-replay-mode .gantry-balance-capsule,
+body.ed-replay-mode .bonus-buy-circular-btn,
+body.ed-replay-mode .v2-fastplay-rail,
+body.ed-replay-mode .v2-earn-trigger-btn {
+  display: none !important;
+}
+.replay-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.replay-mode-pill {
+  font-family: 'Share Tech Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: 4px;
+  padding: 2px 7px;
+  letter-spacing: 0.04em;
+}
+.replay-metrics-row {
+  flex-wrap: wrap;
+  gap: 6px 14px !important;
+}
+.replay-error-msg {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #fca5a5;
+}
+.v2-earn-window.is-replay-arena .v2-earn-config,
+.v2-earn-window.is-replay-arena .v2-earn-footer,
+.v2-earn-window.is-replay-arena .v2-earn-path-bar,
+.v2-earn-window.is-replay-arena .v2-earn-resize-e,
+.v2-earn-window.is-replay-arena .v2-earn-resize-s,
+.v2-earn-window.is-replay-arena .v2-earn-resize-se {
+  display: none !important;
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .ed-confirm-card {
+    padding: 10px 12px;
+  }
+  .ed-confirm-sub {
+    margin: 4px 0 7px;
+    font-size: 0.72rem;
+  }
+  .ed-confirm-rows {
+    padding: 6px 9px;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .ed-confirm-row {
+    font-size: 0.74rem;
+  }
+  .ed-confirm-btn {
+    height: 32px;
+    font-size: 0.7rem;
+  }
+  .replay-dock-panel {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 6px 10px !important;
+    gap: 10px !important;
+  }
+  .replay-metrics-row {
+    font-size: 0.74rem !important;
+    gap: 4px 10px !important;
+  }
+  .replay-btn-action {
+    width: auto !important;
+    padding: 7px 14px !important;
+    font-size: 0.76rem !important;
+  }
+}
+
+/* Popout S (400×225) Ultra-Compact Confirmation & Single-Bar Replay Dock */
+@media (max-height: 320px) and (orientation: landscape) {
+  .ed-confirm-overlay {
+    padding: 4px;
+  }
+  .ed-confirm-card {
+    width: min(376px, calc(100vw - 8px));
+    max-height: calc(100dvh - 8px);
+    padding: 7px 10px;
+    border-radius: 10px;
+  }
+  .ed-confirm-badge {
+    font-size: 7.5px;
+    padding: 1px 6px;
+  }
+  .ed-confirm-title {
+    font-size: 0.74rem;
+  }
+  .ed-confirm-x {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+  .ed-confirm-sub {
+    display: none;
+  }
+  .ed-confirm-rows {
+    padding: 5px 8px;
+    gap: 2px;
+    margin: 5px 0 7px;
+  }
+  .ed-confirm-row {
+    font-size: 0.66rem;
+  }
+  .ed-confirm-btn {
+    height: 25px;
+    font-size: 0.62rem;
+    border-radius: 6px;
+  }
+  .replay-dock-panel {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 3px 6px !important;
+    gap: 6px !important;
+    border-radius: 7px !important;
+  }
+  .replay-telemetry {
+    gap: 2px !important;
+    min-width: 0 !important;
+    flex: 1 1 0% !important;
+  }
+  .replay-badges-row {
+    gap: 4px !important;
+  }
+  .replay-tag-pill,
+  .replay-mode-pill {
+    font-size: 7.5px !important;
+    padding: 1px 4px !important;
+  }
+  .replay-metrics-row {
+    font-size: 8.5px !important;
+    gap: 2px 7px !important;
+    line-height: 1.2 !important;
+  }
+  .replay-btn-action {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    padding: 5px 9px !important;
+    font-size: 8.5px !important;
+    border-radius: 5px !important;
+  }
+  .rules-assets-grid {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .rules-asset-card {
+    padding: 5px 7px;
+    gap: 7px;
+  }
+  .rules-asset-media {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+  }
+  .rules-asset-media img,
+  .rules-asset-media svg {
+    width: 30px;
+    height: 30px;
+  }
+  .rules-asset-title {
+    font-size: 0.68rem;
+  }
+  .rules-asset-desc {
+    font-size: 0.62rem;
   }
 }
